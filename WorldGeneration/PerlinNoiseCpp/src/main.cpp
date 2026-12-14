@@ -85,9 +85,10 @@ int main() {
         World world(WORLD_X, WORLD_Y, scene.seed);
 
         if (!scene.emerge) {
-            // test_generate_world: draw the map and wait for a key
+            // test_generate_world: draw the map and wait for a key. SPACE
+            // toggles between the tiles and the greyscale noise map.
             lastTileMap = world.getTiledMap(scene.weights);
-            if (drawer.waitForKey(lastTileMap)) {
+            if (drawer.waitForKey(lastTileMap, world.getNoiseMap())) {
                 break;
             }
         } else {

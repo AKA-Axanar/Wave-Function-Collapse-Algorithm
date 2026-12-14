@@ -92,6 +92,39 @@ void WorldDrawer::draw(const std::vector<std::vector<int>>& terrainTypeMap) {
     EndDrawing();
 }
 
+void WorldDrawer::drawNoiseMap(const std::vector<std::vector<double>>& noiseMap) {
+    if (noiseMap.empty() || noiseMap[0].empty()) {
+        return;
+    }
+
+    double minValue = noiseMap[0][0];
+    double maxValue = noiseMap[0][0];
+    for (const auto& row : noiseMap) {
+        for (double value : row) {
+            minValue = std::min(minValue, value);
+            maxValue = std::max(maxValue, value);
+        }
+    }
+    double totalRange = maxValue - minValue;
+
+    BeginDrawing();
+    ClearBackground(BLACK);
+    for (size_t y = 0; y < noiseMap.size(); ++y) {
+        for (size_t x = 0; x < noiseMap[y].size(); ++x) {
+            unsigned char grey = totalRange > 0.0
+                ? static_cast<unsigned char>(
+                    255.0 * (noiseMap[y][x] - minValue) / totalRange)
+                : 0;
+            DrawRectangle(
+                static_cast<int>(x) * TILESIZE,
+                static_cast<int>(y) * TILESIZE,
+                TILESIZE, TILESIZE,
+                Color{ grey, grey, grey, 255 });
+        }
+    }
+    EndDrawing();
+}
+
 bool WorldDrawer::shouldQuit() const {
     if (WindowShouldClose()) {
         return true;
@@ -100,14 +133,22 @@ bool WorldDrawer::shouldQuit() const {
     return key == KEY_ESCAPE || key == KEY_Q;
 }
 
-bool WorldDrawer::waitForKey(const std::vector<std::vector<int>>& terrainTypeMap) {
+bool WorldDrawer::waitForKey(const std::vector<std::vector<int>>& terrainTypeMap,
+                             const std::vector<std::vector<double>>& noiseMap) {
+    bool showTiles = true;
     while (true) {
         if (WindowShouldClose()) {
             return true;
         }
-        draw(terrainTypeMap);
+        if (showTiles) {
+            draw(terrainTypeMap);
+        } else {
+            drawNoiseMap(noiseMap);
+        }
         int key = GetKeyPressed();
-        if (key != 0) {
+        if (key == KEY_SPACE && !noiseMap.empty()) {
+            showTiles = !showTiles;
+        } else if (key != 0) {
             return key == KEY_ESCAPE || key == KEY_Q;
         }
         WaitTime(1.0f / 60.0f);
