@@ -1,0 +1,115 @@
+#include "WorldDrawer.h"
+
+#include <algorithm>
+#include <filesystem>
+#include <string>
+
+#include "Config.h"
+
+// Resolves the tilesheet path regardless of the current working directory
+// by walking up the parent directories until one contains the Assets folder.
+// This works both when launched from the project folder (VS F5) and when the
+// exe is run directly from vs-build/Win32/<Config>.
+static std::string resolveTileSheetPath() {
+    std::filesystem::path dir = std::filesystem::current_path();
+    for (int i = 0; i < 8 && !dir.empty(); ++i, dir = dir.parent_path()) {
+        std::filesystem::path candidate = dir / TILESHEET_PATH;
+        if (FileExists(candidate.string().c_str())) {
+            return candidate.string();
+        }
+    }
+    return TILESHEET_PATH;  // last resort; raylib will report the failure
+}
+
+WorldDrawer::WorldDrawer() {
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Perlin Noise");
+    SetTargetFPS(60);
+    m_tileSheet = LoadTexture(resolveTileSheetPath().c_str());
+}
+
+WorldDrawer::~WorldDrawer() {
+    UnloadTexture(m_tileSheet);
+}
+
+int WorldDrawer::getTileIndexForType(const int tileCorners[4], int terrainType) {
+    int tileIndex = 0;
+    for (int power = 0; power < 4; ++power) {
+        if (tileCorners[power] == terrainType) {
+            tileIndex += 1 << power;
+        }
+    }
+    return tileIndex;
+}
+
+void WorldDrawer::draw(const std::vector<std::vector<int>>& terrainTypeMap) {
+    BeginDrawing();
+    ClearBackground(BLACK);
+
+    for (int y = 0; y < WORLD_Y; ++y) {
+        for (int x = 0; x < WORLD_X; ++x) {
+            // Get the terrain types of each tile corner:
+            // [bottom-right, bottom-left, top-right, top-left]
+            int tileCorners[4] = {
+                terrainTypeMap[y + 1][x + 1],
+                terrainTypeMap[y + 1][x],
+                terrainTypeMap[y][x + 1],
+                terrainTypeMap[y][x]
+            };
+
+            // Use the first terrain type (lowest to highest) present in the corners
+            int terrainType = -1;
+            for (int type : ALL_TERRAIN_TYPES) {
+                if (std::find(std::begin(tileCorners), std::end(tileCorners),
+                              type) != std::end(tileCorners)) {
+                    terrainType = type;
+                    break;
+                }
+            }
+            if (terrainType < 0) {
+                continue;
+            }
+
+            int tileIndex = getTileIndexForType(tileCorners, terrainType);
+            std::pair<int, int> pos = TERRAIN_TILES[terrainType][tileIndex];
+
+            Rectangle source = {
+                static_cast<float>(pos.first),
+                static_cast<float>(pos.second),
+                static_cast<float>(TILESIZE),
+                static_cast<float>(TILESIZE)
+            };
+            Rectangle dest = {
+                static_cast<float>(x * TILESIZE),
+                static_cast<float>(y * TILESIZE),
+                static_cast<float>(TILESIZE),
+                static_cast<float>(TILESIZE)
+            };
+            Vector2 origin = { 0.0f, 0.0f };
+            DrawTexturePro(m_tileSheet, source, dest, origin, 0.0f, WHITE);
+        }
+    }
+
+    EndDrawing();
+}
+
+bool WorldDrawer::shouldQuit() const {
+    if (WindowShouldClose()) {
+        return true;
+    }
+    int key = GetKeyPressed();
+    return key == KEY_ESCAPE || key == KEY_Q;
+}
+
+bool WorldDrawer::waitForKey(const std::vector<std::vector<int>>& terrainTypeMap) {
+    while (true) {
+        if (WindowShouldClose()) {
+            return true;
+        }
+        draw(terrainTypeMap);
+        int key = GetKeyPressed();
+        if (key != 0) {
+            return key == KEY_ESCAPE || key == KEY_Q;
+        }
+        WaitTime(1.0f / 60.0f);
+    }
+}
