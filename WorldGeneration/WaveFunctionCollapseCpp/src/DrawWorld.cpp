@@ -26,6 +26,8 @@ static std::string resolveSpritesheetPath() {
     return SPRITESHEET_PATH; // last resort; raylib will report the failure
 }
 
+// Loads the spritesheet and creates the off-screen render texture used to
+// compose the world before it is presented.
 DrawWorld::DrawWorld(World& world)
     : m_world(world) {
     m_spritesheet = LoadTexture(resolveSpritesheetPath().c_str());
@@ -33,11 +35,14 @@ DrawWorld::DrawWorld(World& world)
                                        WORLD_Y * TILESIZE * SCALETILE);
 }
 
+// Releases the spritesheet texture and the world render texture.
 DrawWorld::~DrawWorld() {
     UnloadTexture(m_spritesheet);
     UnloadRenderTexture(m_worldSurface);
 }
 
+// Draws the sprite for the given tile type from the spritesheet at the
+// specified destination position, scaled by SCALETILE.
 void DrawWorld::drawSprite(int tileType, float destX, float destY) {
     std::pair<int, int> pos = tileSprites().at(tileType);
 
@@ -57,6 +62,9 @@ void DrawWorld::drawSprite(int tileType, float destX, float destY) {
     DrawTexturePro(m_spritesheet, source, dest, origin, 0.0f, WHITE);
 }
 
+// Redraws the world into the off-screen render texture: collapsed tiles
+// show their sprite (or entropy number while still unresolved), with the
+// lowest-entropy tiles highlighted in green.
 void DrawWorld::update() {
     int lowestEntropy = m_world.getLowestEntropy();
 
@@ -102,6 +110,7 @@ void DrawWorld::update() {
     EndTextureMode();
 }
 
+// Presents the composed world render texture to the screen.
 void DrawWorld::draw() {
     BeginDrawing();
     ClearBackground(BLACK);

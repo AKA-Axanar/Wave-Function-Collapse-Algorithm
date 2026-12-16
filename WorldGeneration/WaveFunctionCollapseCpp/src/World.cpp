@@ -2,6 +2,8 @@
 
 #include "Stack.h"
 
+// Constructs a World of sizeX by sizeY tiles and wires up the
+// north/east/south/west neighbour links between adjacent tiles.
 World::World(int sizeX, int sizeY)
     : cols(sizeX), rows(sizeY) {
     for (int y = 0; y < sizeY; ++y) {
@@ -31,10 +33,13 @@ World::World(int sizeX, int sizeY)
     }
 }
 
+// Returns the entropy (number of remaining possibilities) of the tile at (x, y).
 int World::getEntropy(int x, int y) {
     return tileRows[y][x].entropy;
 }
 
+// Returns the tile type at (x, y); falls back to TILE_GRASS when the tile
+// has no remaining possibilities.
 int World::getType(int x, int y) {
     const std::vector<int>& possibilities = tileRows[y][x].getPossibilities();
     if (possibilities.empty()) {
@@ -43,6 +48,7 @@ int World::getType(int x, int y) {
     return possibilities[0];
 }
 
+// Returns the lowest non-zero entropy value found among all tiles in the world.
 int World::getLowestEntropy() {
     int lowestEntropy = static_cast<int>(tileRules().size());
     for (int y = 0; y < rows; ++y) {
@@ -58,6 +64,8 @@ int World::getLowestEntropy() {
     return lowestEntropy;
 }
 
+// Collects and returns all tiles whose entropy equals the lowest non-zero
+// entropy value in the world.
 std::vector<Tile*> World::getTilesLowestEntropy() {
     int lowestEntropy = static_cast<int>(tileRules().size());
     std::vector<Tile*> tileList;
@@ -79,6 +87,9 @@ std::vector<Tile*> World::getTilesLowestEntropy() {
     return tileList;
 }
 
+// Performs one step of the wave function collapse algorithm: randomly
+// collapses one of the lowest-entropy tiles, then propagates constraints
+// to its neighbours. Returns 1 on success, 0 if the world is fully collapsed.
 int World::waveFunctionCollapse() {
     std::vector<Tile*> tilesLowestEntropy = getTilesLowestEntropy();
 

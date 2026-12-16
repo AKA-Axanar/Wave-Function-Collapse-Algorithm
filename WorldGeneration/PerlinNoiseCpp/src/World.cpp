@@ -6,6 +6,8 @@
 #include "Config.h"
 #include "PerlinNoise.h"
 
+// Generates the noise map for a sizeX by sizeY world and records the
+// minimum and maximum noise values for later normalization.
 World::World(int sizeX, int sizeY, int64_t randomSeed) {
     generateNoiseMap(sizeX, sizeY, randomSeed);
 
@@ -20,6 +22,8 @@ World::World(int sizeX, int sizeY, int64_t randomSeed) {
     }
 }
 
+// Builds the noise map by summing four octaves of Perlin noise with
+// halving amplitudes (3, 6, 12 and 24 octaves) over the world grid.
 void World::generateNoiseMap(int sizeX, int sizeY, int64_t randomSeed) {
     m_noiseMap.clear();
 
@@ -46,10 +50,14 @@ void World::generateNoiseMap(int sizeX, int sizeY, int64_t randomSeed) {
     }
 }
 
+// Returns the raw noise map as a grid of double values.
 const std::vector<std::vector<double>>& World::getNoiseMap() const {
     return m_noiseMap;
 }
 
+// Converts the noise map into a terrain-type map: the weight values define
+// height bands for each terrain type, and every noise value is assigned the
+// first terrain type whose band it falls within.
 std::vector<std::vector<int>> World::getTiledMap(
     const std::array<int, 7>& weights) const {
     int totalWeights = std::accumulate(weights.begin(), weights.end(), 0);

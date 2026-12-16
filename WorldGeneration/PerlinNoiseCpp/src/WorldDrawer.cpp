@@ -21,16 +21,20 @@ static std::string resolveTileSheetPath() {
     return TILESHEET_PATH;  // last resort; raylib will report the failure
 }
 
+// Initializes the raylib window and loads the terrain tilesheet texture.
 WorldDrawer::WorldDrawer() {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Perlin Noise");
     SetTargetFPS(60);
     m_tileSheet = LoadTexture(resolveTileSheetPath().c_str());
 }
 
+// Releases the tilesheet texture.
 WorldDrawer::~WorldDrawer() {
     UnloadTexture(m_tileSheet);
 }
 
+// Computes the tilesheet index for a tile by treating the four corner
+// terrain-type matches as bits of a 4-bit bitmask.
 int WorldDrawer::getTileIndexForType(const int tileCorners[4], int terrainType) {
     int tileIndex = 0;
     for (int power = 0; power < 4; ++power) {
@@ -41,6 +45,8 @@ int WorldDrawer::getTileIndexForType(const int tileCorners[4], int terrainType) 
     return tileIndex;
 }
 
+// Draws the terrain-type map, selecting the appropriate tilesheet tile for
+// each cell based on its corner terrain types.
 void WorldDrawer::draw(const std::vector<std::vector<int>>& terrainTypeMap) {
     BeginDrawing();
     ClearBackground(BLACK);
@@ -92,6 +98,8 @@ void WorldDrawer::draw(const std::vector<std::vector<int>>& terrainTypeMap) {
     EndDrawing();
 }
 
+// Draws the raw noise map as a greyscale image, mapping the noise range
+// linearly onto black-to-white.
 void WorldDrawer::drawNoiseMap(const std::vector<std::vector<double>>& noiseMap) {
     if (noiseMap.empty() || noiseMap[0].empty()) {
         return;
@@ -125,6 +133,7 @@ void WorldDrawer::drawNoiseMap(const std::vector<std::vector<double>>& noiseMap)
     EndDrawing();
 }
 
+// Returns true when the window is closing or the user pressed Escape or Q.
 bool WorldDrawer::shouldQuit() const {
     if (WindowShouldClose()) {
         return true;
@@ -133,6 +142,8 @@ bool WorldDrawer::shouldQuit() const {
     return key == KEY_ESCAPE || key == KEY_Q;
 }
 
+// Displays the terrain map (SPACE toggles to the greyscale noise map) and
+// waits for a key. Returns true if the user requested to quit.
 bool WorldDrawer::waitForKey(const std::vector<std::vector<int>>& terrainTypeMap,
                              const std::vector<std::vector<double>>& noiseMap) {
     bool showTiles = true;

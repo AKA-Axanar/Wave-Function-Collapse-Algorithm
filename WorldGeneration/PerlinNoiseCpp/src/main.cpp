@@ -61,6 +61,9 @@ static void emergeStep(EmergeState& state) {
     }
 }
 
+// Entry point: steps through the scene list, drawing each static world and
+// running the emerge animations, then holds the final frame until the user
+// closes the window or presses a key.
 int main() {
     // The order of the scenes matches PerlinNoise.py
     std::vector<Scene> scenes = {

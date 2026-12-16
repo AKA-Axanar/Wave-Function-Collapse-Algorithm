@@ -12,6 +12,9 @@ namespace {
 // random()/uniform() use the 53-bit resolution formula.
 class PyRandom {
 public:
+    // Seeds the generator the way CPython's random_seed() does: the
+    // absolute value of the seed is split into 32-bit chunks and fed
+    // through init_by_array.
     explicit PyRandom(int64_t seed) : m_index(624) {
         // random_seed(): absolute value, split into 32-bit chunks
         std::vector<uint32_t> key;
@@ -39,6 +42,7 @@ public:
     }
 
 private:
+    // Initializes the state array from a single 32-bit seed value.
     void initGenrand(uint32_t s) {
         m_state[0] = s;
         for (int i = 1; i < 624; ++i) {
@@ -48,6 +52,8 @@ private:
         m_index = 624;
     }
 
+    // Initializes the state array from an array of key values, mixing the
+    // key into the state with the standard MT19937 init_by_array algorithm.
     void initByArray(const std::vector<uint32_t>& key) {
         initGenrand(19650218u);
         size_t i = 1;
@@ -81,6 +87,7 @@ private:
         m_index = 624;
     }
 
+    // Regenerates the 624-word state array from the previous state.
     void twist() {
         for (int i = 0; i < 624; ++i) {
             uint32_t y = (m_state[i] & 0x80000000u) |
@@ -94,6 +101,8 @@ private:
         m_index = 0;
     }
 
+    // Generates one tempered 32-bit random number, twisting the state
+    // first when the cached state is exhausted.
     uint32_t genrandUint32() {
         if (m_index >= 624) {
             twist();
@@ -134,6 +143,8 @@ int64_t hasher(int coordX, int coordY) {
 
 }  // namespace
 
+// Builds a gradient vector at lattice point (coordX, coordY) using a
+// random unit-length direction derived from the given seed.
 RandVec::RandVec(int coordX, int coordY, int64_t seed)
     : m_coordX(coordX), m_coordY(coordY) {
     std::pair<double, double> vec = sampleVector2D(seed);
@@ -141,6 +152,8 @@ RandVec::RandVec(int coordX, int coordY, int64_t seed)
     m_vecY = vec.second;
 }
 
+// Returns the dot product of this gradient vector with the distance to
+// (coordX, coordY), weighted by the fade function on both axes.
 double RandVec::getWeightedVal(double coordX, double coordY) const {
     double distX = coordX - m_coordX;
     double distY = coordY - m_coordY;
@@ -149,10 +162,13 @@ double RandVec::getWeightedVal(double coordX, double coordY) const {
     return weight * (m_vecX * distX + m_vecY * distY);
 }
 
+// Stores the octave count and seed used for all noise evaluations.
 PerlinNoise::PerlinNoise(int octaves, int64_t seed)
     : m_octaves(octaves), m_seed(seed) {
 }
 
+// Returns the cached gradient vector for the lattice point (coordX, coordY),
+// creating and caching it on first access.
 const RandVec& PerlinNoise::corner(int coordX, int coordY) const {
     auto key = std::make_pair(coordX, coordY);
     auto it = m_cache.find(key);
@@ -164,6 +180,8 @@ const RandVec& PerlinNoise::corner(int coordX, int coordY) const {
     return it->second;
 }
 
+// Evaluates the Perlin noise value at (x, y) by interpolating the weighted
+// contributions of the four surrounding lattice points.
 double PerlinNoise::noise(double x, double y) const {
     // Scale coordinates by the octave count, then sum the weighted
     // contributions of the four lattice points surrounding the query.

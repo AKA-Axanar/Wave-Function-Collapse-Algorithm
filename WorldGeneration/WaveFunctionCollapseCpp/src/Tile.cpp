@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+// Constructs a Tile at (x, y) with every tile type as a possibility,
+// setting entropy to the initial number of possibilities.
 Tile::Tile(int x, int y)
     : m_x(x), m_y(y), entropy(0) {
     for (const auto& rule : tileRules()) {
@@ -10,14 +12,17 @@ Tile::Tile(int x, int y)
     entropy = static_cast<int>(possibilities.size());
 }
 
+// Registers the tile adjacent to this tile in the given direction.
 void Tile::addNeighbour(Direction direction, Tile* tile) {
     m_neighbours[direction] = tile;
 }
 
+// Returns the neighbouring tile in the given direction (may be nullptr).
 Tile* Tile::getNeighbour(Direction direction) const {
     return m_neighbours[direction];
 }
 
+// Returns the list of directions in which this tile has a neighbour.
 std::vector<Direction> Tile::getDirections() const {
     std::vector<Direction> directions;
     for (int i = 0; i < 4; ++i) {
@@ -28,10 +33,13 @@ std::vector<Direction> Tile::getDirections() const {
     return directions;
 }
 
+// Returns the list of tile types that are still possible for this tile.
 const std::vector<int>& Tile::getPossibilities() const {
     return possibilities;
 }
 
+// Collapses the tile to a single possibility chosen at random according
+// to the tile weights, then sets entropy to zero.
 void Tile::collapse() {
     // Weighted random choice, equivalent to Python's random.choices(..., weights=..., k=1)
     int totalWeight = 0;
@@ -53,6 +61,9 @@ void Tile::collapse() {
     entropy = 0;
 }
 
+// Constrains this tile against a neighbour's possibilities: removes any
+// possibility whose connector on the opposite side is not compatible with
+// the neighbour. Returns true if the possibility list was reduced.
 bool Tile::constrain(const std::vector<int>& neighbourPossibilities, Direction direction) {
     bool reduced = false;
 

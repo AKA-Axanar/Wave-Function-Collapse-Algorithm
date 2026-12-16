@@ -18,6 +18,9 @@
 static const bool INTERACTIVE = true;
 static const bool INTERACTIVE_KEYPRESS = false;
 
+// Entry point: creates the world, runs the wave function collapse loop,
+// and renders it with raylib. Pass --record to stream frames to ffmpeg
+// and produce wfc_recording.mp4.
 int main(int argc, char** argv) {
     // Optional recording mode: pass --record to stream the running window to
     // ffmpeg as raw frames and produce wfc_recording.mp4 at full speed.
