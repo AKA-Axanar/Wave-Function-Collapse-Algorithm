@@ -18,4 +18,5 @@ private:
     World& m_world;
     Texture2D m_spritesheet;
     RenderTexture2D m_worldSurface;
+    Font m_font;
 };

@@ -14,6 +14,9 @@ public:
     int getLowestEntropy();
     std::vector<Tile*> getTilesLowestEntropy();
 
+    // Returns true when every tile in the world has been collapsed.
+    bool isCollapsed();
+
     // Returns 0 when the world is fully collapsed, 1 after one collapse step
     int waveFunctionCollapse();
 

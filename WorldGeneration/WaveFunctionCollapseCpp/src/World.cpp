@@ -87,6 +87,18 @@ std::vector<Tile*> World::getTilesLowestEntropy() {
     return tileList;
 }
 
+// Returns true when every tile in the world has been collapsed.
+bool World::isCollapsed() {
+    for (int y = 0; y < rows; ++y) {
+        for (int x = 0; x < cols; ++x) {
+            if (tileRows[y][x].entropy > 0) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // Performs one step of the wave function collapse algorithm: randomly
 // collapses one of the lowest-entropy tiles, then propagates constraints
 // to its neighbours. Returns 1 on success, 0 if the world is fully collapsed.

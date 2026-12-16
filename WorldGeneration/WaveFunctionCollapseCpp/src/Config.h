@@ -3,12 +3,17 @@
 #include <array>
 #include <map>
 #include <random>
+#include <string>
 
 // Spritesheet path, relative to the WorldGeneration folder that contains
 // the Assets directory. The actual path is resolved at runtime by
 // DrawWorld (see resolveSpritesheetPath) so the program works no matter
 // which directory it is launched from.
 static const char* SPRITESHEET_PATH = "Assets/SpriteSheets/PunyWorld/punyworld-overworld-tileset.png";
+
+// Font path, relative to the WorldGeneration folder that contains the
+// Assets directory. Resolved at runtime the same way as the spritesheet.
+static const char* FONT_PATH = "Assets/Fonts/CourierPrime-Regular.ttf";
 
 // World size in tiles
 static const int WORLD_X = 60;
@@ -64,6 +69,53 @@ enum TileType {
     TILE_FORESTSW2 = 33,
     TILE_FORESTNW2 = 34
 };
+
+// Returns the name of a TileType as a string (e.g. "TILE_COASTNE").
+// Falls back to "TILE_UNKNOWN(<value>)" for out-of-range values.
+inline std::string tileTypeName(TileType type) {
+    static const std::array<const char*, 35> names = {
+        "TILE_GRASS",
+        "TILE_WATER",
+        "TILE_FOREST",
+        "TILE_COASTN",
+        "TILE_COASTE",
+        "TILE_COASTS",
+        "TILE_COASTW",
+        "TILE_COASTNE",
+        "TILE_COASTSE",
+        "TILE_COASTSW",
+        "TILE_COASTNW",
+        "TILE_COASTNE2",
+        "TILE_COASTSE2",
+        "TILE_COASTSW2",
+        "TILE_COASTNW2",
+        "TILE_ROCKN",
+        "TILE_ROCKE",
+        "TILE_ROCKS",
+        "TILE_ROCKW",
+        "TILE_ROCKNE",
+        "TILE_ROCKSE",
+        "TILE_ROCKSW",
+        "TILE_ROCKNW",
+        "TILE_FORESTN",
+        "TILE_FORESTE",
+        "TILE_FORESTS",
+        "TILE_FORESTW",
+        "TILE_FORESTNE",
+        "TILE_FORESTSE",
+        "TILE_FORESTSW",
+        "TILE_FORESTNW",
+        "TILE_FORESTNE2",
+        "TILE_FORESTSE2",
+        "TILE_FORESTSW2",
+        "TILE_FORESTNW2"
+    };
+    int value = static_cast<int>(type);
+    if (value < 0 || value >= static_cast<int>(names.size())) {
+        return "TILE_UNKNOWN(" + std::to_string(value) + ")";
+    }
+    return names[value];
+}
 
 // Tile edges
 enum TileEdge {
